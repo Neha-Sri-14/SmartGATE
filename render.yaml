@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: smartgate-study-assistant
+    runtime: python
+    buildCommand: pip install -r requirements.txt && python create_db.py
+    startCommand: python app.py
+    healthCheckPath: /api/status
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
