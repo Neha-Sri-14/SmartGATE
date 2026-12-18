@@ -10,68 +10,18 @@
   const API_BASE = (function () {
     if (window.SMARTGATE_API_BASE) return window.SMARTGATE_API_BASE;
     const { protocol, hostname, port } = window.location;
+    const effectiveHost = hostname === "0.0.0.0" || hostname === "::" ? "127.0.0.1" : (hostname || "127.0.0.1");
     if (port === "8501" || port === "8502" || protocol === "blob:" || protocol === "data:") {
-      return `http://${hostname || "127.0.0.1"}:8000`;
+      return `http://${effectiveHost}:8000`;
+    }
+    if (hostname === "0.0.0.0") {
+      return `http://127.0.0.1${port ? `:${port}` : ""}`;
     }
     return "";
   })();
 
-  // ==================== INITIAL SAMPLE DATA (MATCHING REFERENCE IMAGE) ====================
-  const INITIAL_DEADLOCK_MESSAGES = [
-    {
-      id: "msg-user-deadlock",
-      role: "user",
-      content: "Explain deadlock in Operating Systems for GATE CSE.",
-      timestamp: "10:24 AM",
-      subject: "Operating Systems",
-    },
-    {
-      id: "msg-ai-deadlock",
-      role: "assistant",
-      isStructuredSample: true,
-      promptText: "Explain deadlock in Operating Systems for GATE CSE.",
-      subject: "Operating Systems",
-      timestamp: "10:24 AM",
-      plainText: [
-        "Deadlock is a situation in which a set of processes are permanently blocked because each process is waiting for a resource held by another process in the set.",
-        "",
-        "1. Necessary Conditions (Coffman Conditions) — Key Points (GATE Oriented):",
-        "1. Mutual Exclusion – At least one resource is non-shareable.",
-        "2. Hold and Wait – A process holds at least one resource and waits for others.",
-        "3. No Preemption – Resources cannot be forcibly taken.",
-        "4. Circular Wait – A circular chain of processes exists.",
-        "",
-        "2. Example:",
-        "- Consider two processes P1 and P2 and two resources R1 and R2.",
-        "- P1 holds R1 and requests R2.",
-        "- P2 holds R2 and requests R1.",
-        "- Both processes wait indefinitely -> Deadlock.",
-        "",
-        "3. Methods to Handle Deadlock:",
-        "- Deadlock Prevention (break one condition)",
-        "- Deadlock Avoidance (e.g., Banker's Algorithm)",
-        "- Deadlock Detection and Recovery",
-        "",
-        "4. GATE Tip:",
-        "Questions often focus on identifying the correct condition, detecting deadlock in a resource allocation graph, or applying the Banker's algorithm.",
-      ].join("\n"),
-      relatedQuestions: [
-        "A system has 3 processes each needing 2 units of resource R. What is the minimum units of R to ensure no deadlock?",
-        "Explain Banker's Algorithm for deadlock avoidance with a step-by-step GATE example.",
-        "When does a cycle in a Resource Allocation Graph (RAG) guarantee deadlock?",
-      ],
-    },
-  ];
-
+  // ==================== UI SAMPLE DATA ====================
   const DEMO_CONVERSATIONS = [
-    {
-      id: "conv-deadlock",
-      title: "Explain deadlock in OS",
-      timestamp: "10:24 AM",
-      subject: "Operating Systems",
-      isDemo: true,
-      messages: INITIAL_DEADLOCK_MESSAGES,
-    },
     {
       id: "conv-dbms-norm",
       title: "What is normalization in DBMS?",
@@ -128,8 +78,8 @@
     answerStyle: localStorage.getItem("smartgate_answer_style") || "Detailed",
     theme: localStorage.getItem("smartgate_theme") || "light",
     isSending: false,
-    activeConversationId: "conv-deadlock",
-    messages: [...INITIAL_DEADLOCK_MESSAGES],
+    activeConversationId: "conv-" + Date.now(),
+    messages: [],
     conversations: loadStoredJson("smartgate_conversations", DEMO_CONVERSATIONS),
     bookmarks: loadStoredJson("smartgate_bookmarks", []),
      reactions: loadStoredJson("smartgate_reactions", {}),
@@ -149,10 +99,42 @@
     hasProviderKey: true,
   };
 
+  function sanitizeStoredConversations(value) {
+    if (!Array.isArray(value)) return [];
+
+    const sanitized = value.filter((conv) => {
+      const id = String(conv?.id || "");
+      const title = String(conv?.title || "");
+      const messages = Array.isArray(conv?.messages) ? conv.messages : [];
+      const hasDeadlockSample =
+        id === "conv-deadlock" ||
+        title.toLowerCase().includes("deadlock") ||
+        messages.some((msg) => {
+          const text = String(msg?.content || msg?.promptText || msg?.plainText || "").toLowerCase();
+          return text.includes("deadlock") || text.includes("coffman conditions");
+        });
+
+      return !hasDeadlockSample;
+    });
+
+    return sanitized.length ? sanitized : [];
+  }
+
   function loadStoredJson(key, fallback) {
     try {
       const raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : fallback;
+      if (!raw) return fallback;
+
+      const parsed = JSON.parse(raw);
+      if (key === "smartgate_conversations") {
+        const cleaned = sanitizeStoredConversations(parsed);
+        if (cleaned.length !== (Array.isArray(parsed) ? parsed.length : 0)) {
+          localStorage.setItem(key, JSON.stringify(cleaned));
+        }
+        return cleaned;
+      }
+
+      return parsed;
     } catch (_e) {
       return fallback;
     }
@@ -176,11 +158,39 @@
       .replace(/'/g, "&#39;");
   }
 
+  function splitTableRow(rowStr) {
+    let trimmed = rowStr.trim();
+    // Protect escaped pipes
+    const protectedStr = trimmed.replace(/\\\|/g, "@@ESCAPED_PIPE@@");
+    let s = protectedStr;
+    if (s.startsWith("|")) s = s.slice(1);
+    if (s.endsWith("|")) s = s.slice(0, -1);
+    return s.split("|").map((c) => c.replace(/@@ESCAPED_PIPE@@/g, "|").trim());
+  }
+
+  function isTableSeparator(line) {
+    const trimmed = (line || "").trim();
+    if (!trimmed.includes("|")) return false;
+    const cells = splitTableRow(trimmed);
+    if (cells.length === 0) return false;
+    return cells.every((c) => /^:?-+:?$/.test(c.trim()));
+  }
+
+  function getTableAlignment(sep) {
+    const s = (sep || "").trim();
+    const left = s.startsWith(":");
+    const right = s.endsWith(":");
+    if (left && right) return "center";
+    if (right) return "right";
+    return "left";
+  }
+
   function renderSafeMarkdown(rawText) {
     if (!rawText) return "";
-    // Extract fenced code blocks first after escaping
+
+    // 1. Extract fenced code blocks
     const codeBlocks = [];
-    let text = String(rawText).replace(/```(\w*)\n([\s\S]*?)```/g, function (_match, lang, code) {
+    let text = String(rawText).replace(/```(\w*)\r?\n([\s\S]*?)```/g, function (_match, lang, code) {
       const idx = codeBlocks.length;
       codeBlocks.push(
         `<pre><code class="lang-${escapeHtml(lang)}">${escapeHtml(code.trim())}</code></pre>`
@@ -188,10 +198,20 @@
       return `@@CODEBLOCK_${idx}@@`;
     });
 
+    // 2. Extract display math blocks ($$...$$)
+    const mathBlocks = [];
+    text = text.replace(/\$\$([\s\S]*?)\$\$/g, function (_match, math) {
+      const idx = mathBlocks.length;
+      mathBlocks.push(`<div class="ai-math-block">${escapeHtml(math.trim())}</div>`);
+      return `@@MATHBLOCK_${idx}@@`;
+    });
+
     const lines = text.split(/\r?\n/);
     const htmlParts = [];
     let inUl = false;
     let inOl = false;
+    let inBlockquote = false;
+    let bqLines = [];
 
     function closeLists() {
       if (inUl) {
@@ -204,50 +224,154 @@
       }
     }
 
+    function flushBlockquote() {
+      if (inBlockquote && bqLines.length > 0) {
+        htmlParts.push(`<blockquote>${bqLines.map(formatInline).join("<br/>")}</blockquote>`);
+        inBlockquote = false;
+        bqLines = [];
+      }
+    }
+
     function formatInline(line) {
       let safe = escapeHtml(line);
+      // Inline code
       safe = safe.replace(/`([^`]+)`/g, "<code>$1</code>");
+      // Bold
       safe = safe.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-      safe = safe.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+      safe = safe.replace(/__([^_]+)__/g, "<strong>$1</strong>");
+      // Italic
+      safe = safe.replace(/(^|[^\*])\*([^\*]+)\*([^\*]|$)/g, "$1<em>$2</em>$3");
+      safe = safe.replace(/(^|[^_])_([^_]+)_([^_]|$)/g, "$1<em>$2</em>$3");
+      // Inline math ($...$)
+      safe = safe.replace(/\$([^$]+)\$/g, '<span class="ai-math">$1</span>');
       return safe;
     }
 
-    for (const rawLine of lines) {
+    let i = 0;
+    while (i < lines.length) {
+      const rawLine = lines[i];
       const trimmed = rawLine.trim();
+
       if (!trimmed) {
         closeLists();
+        flushBlockquote();
+        i++;
         continue;
       }
 
+      // Check code block placeholder
       if (/^@@CODEBLOCK_\d+@@$/.test(trimmed)) {
         closeLists();
+        flushBlockquote();
         htmlParts.push(trimmed);
+        i++;
+        continue;
+      }
+
+      // Check math block placeholder
+      if (/^@@MATHBLOCK_\d+@@$/.test(trimmed)) {
+        closeLists();
+        flushBlockquote();
+        htmlParts.push(trimmed);
+        i++;
+        continue;
+      }
+
+      // Check Blockquote (> ...)
+      const bqMatch = trimmed.match(/^>\s?(.*)$/);
+      if (bqMatch) {
+        closeLists();
+        inBlockquote = true;
+        bqLines.push(bqMatch[1]);
+        i++;
+        continue;
+      } else {
+        flushBlockquote();
+      }
+
+      // Check Table Header & Separator
+      if (trimmed.includes("|") && i + 1 < lines.length && isTableSeparator(lines[i + 1])) {
+        closeLists();
+        flushBlockquote();
+
+        const headerCells = splitTableRow(trimmed);
+        const sepCells = splitTableRow(lines[i + 1]);
+        const alignments = sepCells.map(getTableAlignment);
+
+        let tableHtml = '<div class="ai-table-wrapper"><table class="ai-table"><thead><tr>';
+        headerCells.forEach((cell, idx) => {
+          const align = alignments[idx] || "left";
+          tableHtml += `<th style="text-align:${align}">${formatInline(cell)}</th>`;
+        });
+        tableHtml += "</tr></thead><tbody>";
+
+        i += 2; // skip header and separator
+        while (i < lines.length && lines[i].trim().includes("|") && !isTableSeparator(lines[i])) {
+          const rowCells = splitTableRow(lines[i]);
+          tableHtml += "<tr>";
+          for (let c = 0; c < headerCells.length; c++) {
+            const cell = rowCells[c] || "";
+            const align = alignments[c] || "left";
+            tableHtml += `<td style="text-align:${align}">${formatInline(cell)}</td>`;
+          }
+          tableHtml += "</tr>";
+          i++;
+        }
+        tableHtml += "</tbody></table></div>";
+        htmlParts.push(tableHtml);
+        continue;
+      }
+
+      // Check Headings
+      const h4Match = trimmed.match(/^####\s+(.+)$/);
+      if (h4Match) {
+        closeLists();
+        flushBlockquote();
+        htmlParts.push(`<h4>${formatInline(h4Match[1])}</h4>`);
+        i++;
         continue;
       }
 
       const h3Match = trimmed.match(/^###\s+(.+)$/);
       if (h3Match) {
         closeLists();
-        htmlParts.push(`<h4>${formatInline(h3Match[1])}</h4>`);
+        flushBlockquote();
+        htmlParts.push(`<h3>${formatInline(h3Match[1])}</h3>`);
+        i++;
         continue;
       }
 
       const h2Match = trimmed.match(/^##\s+(.+)$/);
       if (h2Match) {
         closeLists();
+        flushBlockquote();
         htmlParts.push(`<h3>${formatInline(h2Match[1])}</h3>`);
+        i++;
         continue;
       }
 
       const h1Match = trimmed.match(/^#\s+(.+)$/);
       if (h1Match) {
         closeLists();
-        htmlParts.push(`<h3>${formatInline(h1Match[1])}</h3>`);
+        flushBlockquote();
+        htmlParts.push(`<h2>${formatInline(h1Match[1])}</h2>`);
+        i++;
         continue;
       }
 
+      // Check Horizontal Divider
+      if (/^(?:---|\*\*\*|___)$/.test(trimmed)) {
+        closeLists();
+        flushBlockquote();
+        htmlParts.push('<hr class="ai-divider" />');
+        i++;
+        continue;
+      }
+
+      // Check Unordered List
       const ulMatch = trimmed.match(/^[-*•]\s+(.+)$/);
       if (ulMatch) {
+        flushBlockquote();
         if (inOl) {
           htmlParts.push("</ol>");
           inOl = false;
@@ -257,11 +381,14 @@
           inUl = true;
         }
         htmlParts.push(`<li>${formatInline(ulMatch[1])}</li>`);
+        i++;
         continue;
       }
 
+      // Check Ordered List
       const olMatch = trimmed.match(/^\d+\.\s+(.+)$/);
       if (olMatch) {
+        flushBlockquote();
         if (inUl) {
           htmlParts.push("</ul>");
           inUl = false;
@@ -271,18 +398,26 @@
           inOl = true;
         }
         htmlParts.push(`<li>${formatInline(olMatch[1])}</li>`);
+        i++;
         continue;
       }
 
+      // Default Paragraph
       closeLists();
+      flushBlockquote();
       htmlParts.push(`<p>${formatInline(trimmed)}</p>`);
+      i++;
     }
 
     closeLists();
+    flushBlockquote();
 
     let output = htmlParts.join("\n");
     codeBlocks.forEach((blockHtml, idx) => {
       output = output.replace(`@@CODEBLOCK_${idx}@@`, blockHtml);
+    });
+    mathBlocks.forEach((mathHtml, idx) => {
+      output = output.replace(`@@MATHBLOCK_${idx}@@`, mathHtml);
     });
     return output;
   }
@@ -332,86 +467,98 @@
     `;
   }
 
-  // ==================== RENDER CONVERSATION STREAM ====================
-  function renderStructuredDeadlockCard(msg) {
-    const relatedItemsHtml = (msg.relatedQuestions || [])
+  // ==================== EMPTY STATE & MESSAGE STREAM ====================
+  function renderEmptyChatState() {
+    const subject = state.selectedSubject || "Operating Systems";
+
+    const subjectSuggestions = {
+      "Operating Systems": [
+        { icon: "⚙️", text: "Explain Banker's Algorithm with a safe sequence example", query: "Explain Banker's Algorithm with a safe sequence example for GATE CSE." },
+        { icon: "📊", text: "Compare CPU Scheduling: Round Robin vs SRTF vs Priority", query: "Compare SRTF, Round Robin, and Priority Scheduling in OS with a table." },
+        { icon: "🧠", text: "Explain Virtual Memory, Paging, and TLB Hit Ratio (EMAT)", query: "Explain Effective Memory Access Time (EMAT) calculation with TLB hit ratio and Page Faults for GATE." },
+        { icon: "🔄", text: "Compare Paging vs Segmentation in detail", query: "Compare Paging and Segmentation in Operating Systems with a comparison table." },
+      ],
+      "DSA": [
+        { icon: "📊", text: "Compare Greedy Algorithms vs Dynamic Programming", query: "Compare Greedy Algorithms and Dynamic Programming in detail with a comparison table for GATE CSE." },
+        { icon: "🌳", text: "Explain AVL Tree rotations with balance factor example", query: "Explain AVL Tree rotations (LL, RR, LR, RL) with an example for GATE CSE." },
+        { icon: "⚡", text: "State Master Theorem with typical GATE recurrence examples", query: "State the Master Theorem and solve typical GATE recurrence relation examples." },
+        { icon: "📈", text: "Compare Dijkstra vs Bellman-Ford Shortest Path", query: "Compare Time Complexity and applicability of Dijkstra's and Bellman-Ford algorithms." },
+      ],
+      "Data Structures & Algorithms": [
+        { icon: "📊", text: "Compare Greedy Algorithms vs Dynamic Programming", query: "Compare Greedy Algorithms and Dynamic Programming in detail with a comparison table for GATE CSE." },
+        { icon: "🌳", text: "Explain AVL Tree rotations with balance factor example", query: "Explain AVL Tree rotations (LL, RR, LR, RL) with an example for GATE CSE." },
+        { icon: "⚡", text: "State Master Theorem with typical GATE recurrence examples", query: "State the Master Theorem and solve typical GATE recurrence relation examples." },
+        { icon: "📈", text: "Compare Dijkstra vs Bellman-Ford Shortest Path", query: "Compare Time Complexity and applicability of Dijkstra's and Bellman-Ford algorithms." },
+      ],
+      "DBMS": [
+        { icon: "📋", text: "Compare Normal Forms (1NF, 2NF, 3NF, BCNF)", query: "Compare 1NF, 2NF, 3NF, and BCNF with definitions, lossless decomposition, and dependency preservation." },
+        { icon: "🔀", text: "Explain Conflict Serializability using Precedence Graph", query: "Explain Conflict Serializability and View Serializability in DBMS with precedence graph examples." },
+        { icon: "🌲", text: "Calculate order and height of a B+ Tree", query: "How to calculate order, maximum keys, and height of a B+ Tree for GATE DBMS?" },
+        { icon: "🛡️", text: "Explain ACID properties and transaction states", query: "Explain ACID properties and transaction state transition diagram for GATE CSE." },
+      ],
+      "Computer Networks": [
+        { icon: "🌐", text: "Compare TCP and UDP header fields and differences", query: "Compare TCP and UDP header structures, features, and connection semantics for GATE CSE with a table." },
+        { icon: "🚦", text: "Explain TCP Slow Start & Congestion Avoidance", query: "Explain TCP Slow Start, Congestion Avoidance, Fast Retransmit, and Fast Recovery in detail." },
+        { icon: "🔢", text: "Calculate IPv4 CIDR subnetting & mask lengths", query: "Explain CIDR subnet mask calculations and longest prefix matching with an example." },
+        { icon: "⏱️", text: "Calculate Stop-and-Wait and Sliding Window efficiency", query: "Explain Stop-and-Wait, Go-Back-N, and Selective Repeat protocol efficiency formulas with an example." },
+      ],
+      "COA": [
+        { icon: "💻", text: "Compare Cache Mapping: Direct vs Set-Associative", query: "Compare Direct Mapped, Set-Associative, and Fully Associative Cache tag/index bits." },
+        { icon: "⚡", text: "Explain 5-stage Pipelining and Hazard handling", query: "Explain Structural, Data (RAW/WAR/WAW), and Control Hazards in COA pipelining." },
+        { icon: "🔢", text: "IEEE 754 Floating Point Representation", query: "Explain Single Precision and Double Precision IEEE 754 Floating Point representation with examples." },
+        { icon: "🔌", text: "Compare Memory Mapped I/O vs Isolated I/O", query: "Compare Memory Mapped I/O and Isolated I/O in Computer Organization." },
+      ],
+      "TOC": [
+        { icon: "🔄", text: "Closure properties of Formal Languages", query: "Summarize closure properties of Regular, CFL, Decidable, and RE languages in a table." },
+        { icon: "📐", text: "Pumping Lemma for Regular Languages", query: "Explain Pumping Lemma for Regular Languages and how to prove a language is non-regular." },
+        { icon: "🎯", text: "Compare DFA, NFA, PDA, and Turing Machine", query: "Compare computational power and memory of Finite Automata, Pushdown Automata, and Turing Machines." },
+        { icon: "❓", text: "Decidability problems summary for GATE", query: "Summarize the Decidability table (Emptiness, Finiteness, Equivalence) across language classes." },
+      ],
+      "Compiler Design": [
+        { icon: "🔍", text: "Compare LL(1), SLR(1), LALR(1), and CLR(1) parsers", query: "Compare power, conflict types, and table sizes of LL(1), SLR(1), LALR(1), and CLR(1) parsers in a table." },
+        { icon: "🌳", text: "Syntax Directed Translation (SDT) & Attributes", query: "Compare S-attributed and L-attributed SDT definitions with evaluation orders." },
+        { icon: "⚙️", text: "Intermediate Code Generation (3-Address Code)", query: "Explain Three-Address Code, Quadruples, Triples, and Indirect Triples in Compiler Design." },
+        { icon: "🚀", text: "Code Optimization Techniques (Loop & Peephole)", query: "Explain Common Subexpression Elimination, Dead Code Elimination, and Loop Unrolling." },
+      ],
+      "Digital Logic": [
+        { icon: "⚡", text: "Setup time, hold time, and max clock frequency", query: "Explain setup time, hold time, clock jitter, and maximum clock frequency calculation." },
+        { icon: "🗺️", text: "K-Map minimization with don't care conditions", query: "Explain K-Map minimization rules, prime implicants, and essential prime implicants." },
+        { icon: "🔄", text: "Design Synchronous and Asynchronous Counters", query: "Compare Synchronous and Asynchronous (Ripple) Counters with MOD number calculations." },
+        { icon: "🔢", text: "Multiplexers and Boolean function implementation", query: "How to implement arbitrary boolean functions using 4:1 and 8:1 Multiplexers." },
+      ],
+    };
+
+    const chips = subjectSuggestions[subject] || [
+      { icon: "📖", text: `Ask any ${subject} concept`, query: `Explain key concepts and high-weightage topics in ${subject} for GATE CSE.` },
+      { icon: "📊", text: `Compare key algorithms/approaches in ${subject}`, query: `Compare the primary algorithms or paradigms in ${subject} with a comparison table.` },
+      { icon: "💡", text: `GATE CSE PYQ numerical in ${subject}`, query: `Give a standard GATE CSE numerical problem with step-by-step solution in ${subject}.` },
+      { icon: "📝", text: `Revision summary for ${subject}`, query: `Provide a quick high-yield revision summary of important formulas and concepts in ${subject}.` },
+    ];
+
+    const chipsHtml = chips
       .map(
-        (q) =>
-          `<button type="button" class="related-q-chip" data-ask-question="${escapeHtml(q)}">• ${escapeHtml(q)}</button>`
+        (chip) => `
+        <button type="button" class="suggestion-chip" data-query="${escapeHtml(chip.query)}">
+          <span class="chip-icon" aria-hidden="true">${chip.icon}</span>
+          <span class="chip-text">${escapeHtml(chip.text)}</span>
+        </button>
+      `
       )
       .join("");
 
     return `
-      <div class="ai-card">
-        <p class="ai-lead-text">
-          Deadlock is a situation in which a set of processes are permanently blocked because each process is waiting for a resource held by another process in the set.
+      <div class="chat-empty-state">
+        <div class="empty-state-badge">
+          <span aria-hidden="true">🎯</span>
+          <span>GATE CSE 2026 Tutor &bull; ${escapeHtml(subject)}</span>
+        </div>
+        <h2 class="empty-state-title">How can I help with your GATE preparation?</h2>
+        <p class="empty-state-desc">
+          Ask conceptual doubts, algorithm comparisons, PYQ numericals, or formula derivations grounded directly in your indexed notes (${escapeHtml(state.materialScope)}).
         </p>
-
-        <!-- 1. Necessary Conditions (Coffman Conditions) -->
-        <div class="ai-section-heading">
-          <span aria-hidden="true">📌</span>
-          <span>Key Points (GATE Oriented) &mdash; Necessary Conditions (Coffman Conditions)</span>
-        </div>
-        <ol class="ai-ordered-list">
-          <li><strong>Mutual Exclusion</strong> &ndash; At least one resource is non-shareable.</li>
-          <li><strong>Hold and Wait</strong> &ndash; A process holds at least one resource and waits for others.</li>
-          <li><strong>No Preemption</strong> &ndash; Resources cannot be forcibly taken.</li>
-          <li><strong>Circular Wait</strong> &ndash; A circular chain of processes exists.</li>
-        </ol>
-
-        <!-- 2. Example -->
-        <div class="ai-section-heading">
-          <span aria-hidden="true">📖</span>
-          <span>Example</span>
-        </div>
-        <div class="ai-example-box">
-          <ul class="ai-bullet-list">
-            <li>Consider two processes P1 and P2 and two resources R1 and R2.</li>
-            <li>P1 holds R1 and requests R2.</li>
-            <li>P2 holds R2 and requests R1.</li>
-            <li>Both processes wait indefinitely &rarr; Deadlock.</li>
-          </ul>
-        </div>
-
-        <!-- 3 & 4. Side-by-Side Methods to Handle Deadlock + GATE Tip -->
-        <div class="ai-dual-cards">
-          <div class="ai-subcard methods-card">
-            <div class="ai-subcard-title">
-              <span aria-hidden="true">⚙️</span>
-              <span>Methods to Handle Deadlock</span>
-            </div>
-            <ul class="ai-bullet-list">
-              <li>Deadlock Prevention (break one condition)</li>
-              <li>Deadlock Avoidance (e.g., Banker&rsquo;s Algorithm)</li>
-              <li>Deadlock Detection and Recovery</li>
-            </ul>
-          </div>
-
-          <div class="ai-subcard tip-card">
-            <div class="ai-subcard-title">
-              <span aria-hidden="true">💡</span>
-              <span>GATE Tip</span>
-            </div>
-            <p>
-              Questions often focus on identifying the correct condition, detecting deadlock in a resource allocation graph, or applying the Banker&rsquo;s algorithm.
-            </p>
-          </div>
-        </div>
-
-        <!-- 5. Related GATE Questions Accordion -->
-        <div class="related-questions-box" id="relatedQuestionsBox-${escapeHtml(msg.id)}">
-          <button type="button" class="related-questions-toggle" data-toggle-rq="${escapeHtml(msg.id)}">
-            <span class="rq-left">
-              <span class="rq-play-icon" aria-hidden="true">&#9654;</span>
-              <span>Related GATE Questions</span>
-            </span>
-            <svg class="rq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="6 9 12 15 18 9"></polyline>
-            </svg>
-          </button>
-          <div class="related-questions-list" hidden>
-            ${relatedItemsHtml}
-          </div>
+        <div class="empty-state-chips-title">Suggested questions for ${escapeHtml(subject)}:</div>
+        <div class="empty-state-chips">
+          ${chipsHtml}
         </div>
       </div>
     `;
@@ -420,6 +567,26 @@
   function renderChatMessages() {
     const container = document.getElementById("chatMessages");
     if (!container) return;
+
+    if (state.messages.length === 0) {
+      if (state.isSending) {
+        container.innerHTML = `
+          <div class="msg-row assistant" id="chatLoadingIndicator">
+            <div class="msg-avatar" aria-hidden="true">${getBotAvatarSvg()}</div>
+            <div class="ai-loading-card">
+              <div class="typing-dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <span>Searching <strong>${escapeHtml(state.selectedSubject)}</strong> material &amp; generating GATE explanation...</span>
+            </div>
+          </div>
+        `;
+      } else {
+        container.innerHTML = renderEmptyChatState();
+      }
+      updateBookmarkBadge();
+      return;
+    }
 
     const html = state.messages
       .map((msg) => {
@@ -460,9 +627,7 @@
         const isBookmarked = state.bookmarks.some((b) => b.id === msg.id);
         const reaction = state.reactions[msg.id] || null;
 
-        const cardInnerHtml = msg.isStructuredSample
-          ? renderStructuredDeadlockCard(msg)
-          : `
+        const cardInnerHtml = `
             <div class="ai-card">
               <div class="ai-markdown-body">${renderSafeMarkdown(msg.content)}</div>
               ${
@@ -727,7 +892,12 @@
         input.placeholder = `Ask your ${subjectName} question for GATE CSE...`;
         input.focus();
       }
+      if (state.messages.length === 0) {
+        renderChatMessages();
+      }
       showToast(`Subject set to ${subjectName}`);
+    } else if (state.messages.length === 0) {
+      renderChatMessages();
     }
   }
 
@@ -1489,8 +1659,21 @@
           saveStoredJson("smartgate_bookmarks", state.bookmarks);
           renderChatMessages();
         } else if (action === "regenerate") {
-          const promptToRegen = msg.promptText || "Explain deadlock in Operating Systems for GATE CSE.";
-          sendQuestionToBackend(promptToRegen);
+          const promptToRegen = msg.promptText || msg.content || "";
+          if (promptToRegen) {
+            sendQuestionToBackend(promptToRegen);
+          }
+        }
+      }
+    });
+
+    // Suggestion Chips Click
+    document.addEventListener("click", (e) => {
+      const chip = e.target.closest(".suggestion-chip");
+      if (chip) {
+        const query = chip.getAttribute("data-query");
+        if (query) {
+          sendQuestionToBackend(query);
         }
       }
     });
@@ -1515,18 +1698,14 @@
     if (newChatBtn) {
       newChatBtn.addEventListener("click", () => {
         state.activeConversationId = "conv-" + Date.now();
-        state.messages = [
-          {
-            id: "msg-welcome-" + Date.now(),
-            role: "assistant",
-            content: `Started a new **${state.selectedSubject}** session (${state.materialScope}). Ask any GATE CSE concept, numerical problem, or PYQ question below!`,
-            plainText: `Started a new ${state.selectedSubject} session. Ask any GATE CSE question below!`,
-            subject: state.selectedSubject,
-            timestamp: getCurrentTimeFormatted(),
-          },
-        ];
+        state.messages = [];
         renderChatMessages();
-        document.getElementById("chatInput")?.focus();
+        const chatInput = document.getElementById("chatInput");
+        if (chatInput) {
+          chatInput.value = "";
+          chatInput.style.height = "auto";
+          chatInput.focus();
+        }
         showToast("Started a new conversation");
       });
     }
@@ -1611,12 +1790,12 @@
     }
 
     document.getElementById("resetDemoChatBtn")?.addEventListener("click", () => {
-      state.activeConversationId = "conv-deadlock";
-      state.messages = [...INITIAL_DEADLOCK_MESSAGES];
+      state.activeConversationId = "conv-" + Date.now();
+      state.messages = [];
       if (profilePopover) profilePopover.hidden = true;
       switchView("chat");
       renderChatMessages();
-      showToast("Restored sample Deadlock conversation");
+      showToast("Conversation cleared");
     });
 
     // Global Search Input
@@ -1704,11 +1883,11 @@
     document.getElementById("clearLocalDataBtn")?.addEventListener("click", () => {
       localStorage.removeItem("smartgate_conversations");
       state.conversations = [...DEMO_CONVERSATIONS];
-      state.activeConversationId = "conv-deadlock";
-      state.messages = [...INITIAL_DEADLOCK_MESSAGES];
+      state.activeConversationId = "conv-" + Date.now();
+      state.messages = [];
       renderRecentConversations();
       renderChatMessages();
-      showToast("Conversations reset to initial state");
+      showToast("Conversation history cleared");
     });
 
     document.getElementById("viewAllConversationsBtn")?.addEventListener("click", () => {
@@ -1720,6 +1899,9 @@
   // ==================== BOOTSTRAP ====================
   function init() {
     applyTheme(state.theme);
+    state.conversations = sanitizeStoredConversations(state.conversations);
+    state.messages = [];
+    state.activeConversationId = "conv-" + Date.now();
     renderChatMessages();
     renderRecentConversations();
     updateProgressDashboardCard();

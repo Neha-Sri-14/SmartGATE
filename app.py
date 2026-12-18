@@ -308,32 +308,56 @@ def run_rag_chat(user_input, subject="Operating Systems", material_scope="Notes 
         )
     )
     detail_instruction = (
-        "Explain this for a five-year-old using simple words, a familiar analogy, "
-        "and short steps. Keep the technical idea correct."
+        "Explain this for a beginner using simple, intuitive words, a relatable real-world analogy, "
+        "and clear step-by-step reasoning. Avoid heavy technical jargon while maintaining scientific correctness."
         if simple_explanation
         else (
-            "Give a detailed, structured GATE-level explanation with definitions, "
-            "reasoning, and a short example when useful."
+            "Provide a comprehensive, high-yield GATE-level response with crystal-clear definitions, "
+            "detailed reasoning, formal equations or complexities where applicable, comparative analysis "
+            "(using a markdown table when comparing concepts or algorithms), and a step-by-step example."
             if answer_style == "Detailed"
-            else "Answer concisely while preserving the important reasoning."
+            else "Provide a concise, high-yield revision summary. Focus directly on core definitions, essential formulas, key comparisons, and high-probability GATE exam takeaways."
         )
     )
 
     prompt = ChatPromptTemplate.from_template(
-        """You are a knowledgeable, patient tutor for GATE Computer Science.
-Use the selected subject's retrieved study material as the primary reference.
-Answer the question accurately, and do not claim that a fact appears in the material
-unless it is present in the context. You may add reliable subject knowledge when it
-helps explain the concept; explicitly label that part "Additional explanation".
-If the context is incomplete, still teach the concept using your general knowledge
-and make clear which details are not confirmed by the provided material.
+        """You are SmartGATE AI, an expert, patient, and highly structured tutor for GATE Computer Science & Information Technology (CS/IT).
+Your goal is to provide clear, exam-oriented, rigorous, and student-friendly explanations.
+
+### Grounding & Pedagogical Voice:
+- Ground your core explanation in the retrieved study material from the student's indexed notes and PYQs.
+- If the retrieved material is brief, enrich the answer with authoritative, accurate GATE CSE syllabus knowledge so the student gets a complete, thorough conceptual understanding.
+- Synthesize all information seamlessly in a natural pedagogical voice. Never use robotic labels like "Key points from study material" or "Additional explanation:".
+
+### Formatting & Presentation Standards (CRITICAL FOR UI):
+1. **Markdown Headings**: Always structure your explanation using clear Markdown headings (`### ` with relevant emojis), for example:
+   - `### 📌 Concept Overview` (Crisp definition, core intuition, and significance in GATE)
+   - `### ⚙️ How It Works & Key Properties` (Detailed conditions, formulas, steps, or rules)
+   - `### 📊 Comparison Table` (Whenever comparing two or more algorithms, paradigms, or protocols)
+   - `### 📖 Step-by-Step Example` (A clear numerical, state-trace, or illustrative walkthrough)
+   - `### 💡 GATE Exam Tips & Common Traps` (Frequent pitfalls, time-complexity tricks, PYQ patterns)
+2. **Tables (MANDATORY WHEN COMPARING CONCEPTS)**:
+   - When comparing two or more concepts (e.g., Greedy vs DP, TCP vs UDP, 3NF vs BCNF, Paging vs Segmentation, Dijkstra vs Bellman-Ford):
+     ALWAYS provide a clean, complete GitHub Flavored Markdown table.
+   - Leave a blank line BEFORE and AFTER the table.
+   - Use standard markdown table syntax with alignment colons:
+     `| Parameter / Aspect | Option A | Option B |`
+     `| :--- | :--- | :--- |`
+     `| **Aspect 1** | Details for A | Details for B |`
+3. **Typography & Highlighting**:
+   - Bold key terms and properties using `**term**`.
+   - Enclose algorithm names, data structures, variables, protocol flags, and complexities in inline code backticks, e.g., `O(n log n)`, `O(V + E)`, `TCP_FIN`, `BCNF`.
+   - For mathematical equations, write them cleanly on their own line.
+4. **Pedagogical Quality**:
+   - Directly answer the student's question right away in the first paragraph.
+   - Keep answers easy to read, well-spaced, structured, and pleasant to study.
 
 Answer style: {style}
 
-Retrieved context:
+Retrieved context from student notes:
 {context}
 
-Question: {input}
+Student Question: {input}
 
 Answer:"""
     )
@@ -739,6 +763,7 @@ if __name__ == "__main__":
     import uvicorn
 
     port = int(os.environ.get("PORT", "8000"))
+    host = os.environ.get("HOST", "0.0.0.0")
     print("Starting SmartGATE Web App & API Server")
-    print(f"Listening on port {port}")
-    uvicorn.run(api, host="0.0.0.0", port=port)
+    print(f"Listening on http://{host}:{port}")
+    uvicorn.run(api, host=host, port=port)

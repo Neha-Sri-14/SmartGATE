@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=3" />
+  <link rel="stylesheet" href="/static/styles.css?v=5" />
 </head>
 <body>
   <!-- Mobile Sidebar Backdrop -->
@@ -412,7 +412,7 @@
                 <span>📝 Take Practice Mock Test</span>
               </button>
               <button type="button" class="popover-menu-item" id="resetDemoChatBtn">
-                <span>🔄 Reset Sample Conversation</span>
+                <span>🗑️ Clear Conversation</span>
               </button>
             </div>
           </div>
@@ -585,7 +585,7 @@
 
               <!-- Conversation Messages Stream -->
               <div class="chat-messages" id="chatMessages" role="log" aria-live="polite">
-                <!-- Populated by app.js (starts with the exact sample Deadlock conversation from the reference design) -->
+                <!-- Populated by app.js -->
               </div>
 
               <!-- Chat Input Area -->
@@ -919,7 +919,7 @@
                   <div class="settings-row-inline">
                     <div>
                       <strong>Clear Session History</strong>
-                      <p class="settings-help">Restore the initial Deadlock sample conversation and clear saved local chats.</p>
+                      <p class="settings-help">Clear stored conversation history and start fresh.</p>
                     </div>
                     <button type="button" class="danger-outline-btn" id="clearLocalDataBtn">Reset Conversations</button>
                   </div>
@@ -1255,6 +1255,6 @@
   <!-- Toast Notification Container -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script src="/static/app.js?v=4"></script>
+  <script src="/static/app.js?v=5"></script>
 </body>
 </html>
