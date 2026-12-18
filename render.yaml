@@ -1,11 +1,12 @@
 services:
   - type: web
     name: smartgate-study-assistant
-    runtime: python
-    buildCommand: pip install -r requirements.txt && python create_db.py
-    startCommand: python app.py
+    runtime: docker
+    dockerfilePath: ./Dockerfile
     healthCheckPath: /api/status
     envVars:
+      - key: HOST
+        value: 0.0.0.0
       - key: GROQ_API_KEY
         sync: false
       - key: GROQ_MODEL

@@ -12,3 +12,4 @@ Pillow
 streamlit
 python-dotenv
 uvicorn
+starlette

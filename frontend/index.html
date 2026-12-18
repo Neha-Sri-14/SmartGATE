@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartGATE — AI-Powered CSE Preparation Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css?v=5" />
+</head>
+<body>
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+  <div class="app-shell" id="appShell">
+    <!-- ==================== LEFT NAVIGATION SIDEBAR ==================== -->
+    <aside class="sidebar" id="sidebar" aria-label="Main Navigation">
+      <!-- Brand Header -->
+      <div class="sidebar-brand" id="brandHomeBtn" role="button" tabindex="0" title="Go to Chat Assistant">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="capGradTop" x1="4" y1="8" x2="36" y2="24" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#60A5FA" />
+                <stop offset="50%" stop-color="#3B82F6" />
+                <stop offset="100%" stop-color="#2563EB" />
+              </linearGradient>
+              <linearGradient id="capGradBase" x1="10" y1="20" x2="30" y2="32" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38BDF8" />
+                <stop offset="100%" stop-color="#1D4ED8" />
+              </linearGradient>
+            </defs>
+            <path d="M20 7L3 15.5L20 24L37 15.5L20 7Z" fill="url(#capGradTop)" />
+            <path d="M9 19.5V27.5C9 30.5 13.9 33 20 33C26.1 33 31 30.5 31 27.5V19.5L20 25L9 19.5Z" fill="url(#capGradBase)" opacity="0.9" />
+            <path d="M34.5 16.8V26.5" stroke="#60A5FA" stroke-width="2" stroke-linecap="round" />
+            <circle cx="34.5" cy="27.5" r="1.8" fill="#38BDF8" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title"><span>Smart</span><span class="brand-accent">GATE</span></div>
+          <div class="brand-subtitle">AI-Powered CSE Preparation Assistant</div>
+        </div>
+      </div>
+
+      <!-- Navigation List -->
+      <nav class="sidebar-nav" aria-label="Primary Features">
+        <button class="nav-item active" data-view="chat" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              <circle cx="9" cy="10" r="1" fill="currentColor"></circle>
+              <circle cx="12" cy="10" r="1" fill="currentColor"></circle>
+              <circle cx="15" cy="10" r="1" fill="currentColor"></circle>
+            </svg>
+          </span>
+          <span class="nav-label">Chat Assistant</span>
+        </button>
+
+        <button class="nav-item" data-view="practice" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="3" width="16" height="18" rx="2"></rect>
+              <line x1="8" y1="8" x2="16" y2="8"></line>
+              <line x1="8" y1="12" x2="16" y2="12"></line>
+              <line x1="8" y1="16" x2="12" y2="16"></line>
+            </svg>
+          </span>
+          <span class="nav-label">Practice Questions</span>
+        </button>
+
+        <button class="nav-item" data-view="mock-tests" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path>
+              <rect x="9" y="3" width="6" height="4" rx="1"></rect>
+              <path d="M9 14l2 2 4-4"></path>
+            </svg>
+          </span>
+          <span class="nav-label">Mock Tests</span>
+        </button>
+
+        <button class="nav-item" data-view="study-material" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+            </svg>
+          </span>
+          <span class="nav-label">Study Material</span>
+        </button>
+
+        <button class="nav-item" data-view="analytics" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+          </span>
+          <span class="nav-label">Performance Analytics</span>
+        </button>
+
+        <button class="nav-item" data-view="weak-topics" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <circle cx="12" cy="12" r="5"></circle>
+              <circle cx="12" cy="12" r="1.5" fill="currentColor"></circle>
+              <path d="M16 8l4-4"></path>
+            </svg>
+          </span>
+          <span class="nav-label">Weak Topics</span>
+        </button>
+
+        <!-- Subject Wise Collapsible Group -->
+        <div class="nav-group" id="subjectWiseGroup">
+          <button class="nav-item nav-group-toggle" id="subjectWiseToggle" type="button" aria-expanded="true">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+              </svg>
+            </span>
+            <span class="nav-label">Subject Wise</span>
+            <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="18 15 12 9 6 15"></polyline>
+            </svg>
+          </button>
+
+          <ul class="subject-subnav" id="sidebarSubjectList" aria-label="GATE CSE Subjects">
+            <li>
+              <button type="button" class="subject-subitem" data-subject="DSA" title="Data Structures & Algorithms">
+                <span class="subject-dot" style="background:#a855f7"></span>
+                <span class="subject-name">DSA</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="subject-subitem" data-subject="Operating Systems" title="Operating Systems">
+                <span class="subject-dot" style="background:#3b82f6"></span>
+                <span class="subject-name">Operating Systems</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="subject-subitem" data-subject="DBMS" title="Database Management Systems">
+                <span class="subject-dot" style="background:#22c55e"></span>
+                <span class="subject-name">DBMS</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="subject-subitem" data-subject="Computer Networks" title="Computer Networks">
+                <span class="subject-dot" style="background:#eab308"></span>
+                <span class="subject-name">Computer Networks</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="subject-subitem" data-subject="COA" title="Computer Organization & Architecture">
+                <span class="subject-dot" style="background:#f97316"></span>
+                <span class="subject-name">COA</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="subject-subitem" data-subject="TOC" title="Theory of Computation">
+                <span class="subject-dot" style="background:#ef4444"></span>
+                <span class="subject-name">TOC</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="subject-subitem" data-subject="Compiler Design" title="Compiler Design">
+                <span class="subject-dot" style="background:#06b6d4"></span>
+                <span class="subject-name">Compiler Design</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="subject-subitem" data-subject="Digital Logic" title="Digital Logic">
+                <span class="subject-dot" style="background:#10b981"></span>
+                <span class="subject-name">Digital Logic</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="subject-subitem" data-subject="Engineering Mathematics" title="Engineering Mathematics">
+                <span class="subject-dot" style="background:#3b82f6"></span>
+                <span class="subject-name">Engineering Mathematics</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="subject-subitem" data-subject="General Aptitude" title="General Aptitude">
+                <span class="subject-dot" style="background:#ec4899"></span>
+                <span class="subject-name">General Aptitude</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <div class="sidebar-divider"></div>
+
+        <button class="nav-item" data-view="bookmarks" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+            </svg>
+          </span>
+          <span class="nav-label">Bookmarks</span>
+          <span class="nav-badge" id="bookmarkCountBadge" hidden>0</span>
+        </button>
+
+        <button class="nav-item" data-view="settings" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </span>
+          <span class="nav-label">Settings</span>
+        </button>
+      </nav>
+
+      <!-- Bottom Study Encouragement Card -->
+      <div class="sidebar-promo-card">
+        <div class="promo-illustration" aria-hidden="true">
+          <svg viewBox="0 0 200 115" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="robotGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#6366F1" stop-opacity="0.55" />
+                <stop offset="65%" stop-color="#3B82F6" stop-opacity="0.2" />
+                <stop offset="100%" stop-color="#0F172A" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="botHead" x1="70" y1="20" x2="130" y2="75" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F8FAFC" />
+                <stop offset="100%" stop-color="#CBD5E1" />
+              </linearGradient>
+              <linearGradient id="bookCover" x1="65" y1="68" x2="135" y2="105" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FB923C" />
+                <stop offset="100%" stop-color="#EA580C" />
+              </linearGradient>
+              <radialGradient id="bookLight" cx="50%" cy="75%" r="45%">
+                <stop offset="0%" stop-color="#FDE047" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#FDE047" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <!-- Ambient nebula glow -->
+            <ellipse cx="100" cy="60" rx="78" ry="50" fill="url(#robotGlow)" />
+            <!-- Sparkles -->
+            <path d="M45 32L47 37L52 39L47 41L45 46L43 41L38 39L43 37L45 32Z" fill="#93C5FD" opacity="0.85" />
+            <path d="M155 26L156.5 30L160.5 31.5L156.5 33L155 37L153.5 33L149.5 31.5L153.5 30L155 26Z" fill="#C4B5FD" opacity="0.9" />
+            <circle cx="56" cy="70" r="2" fill="#60A5FA" opacity="0.7" />
+            <circle cx="148" cy="65" r="2.2" fill="#FDE047" opacity="0.75" />
+            <circle cx="136" cy="18" r="1.5" fill="#93C5FD" opacity="0.6" />
+            <!-- Antenna -->
+            <line x1="100" y1="14" x2="100" y2="25" stroke="#94A3B8" stroke-width="3" stroke-linecap="round" />
+            <circle cx="100" cy="12" r="4.5" fill="#60A5FA" />
+            <circle cx="100" cy="12" r="2" fill="#E0F2FE" />
+            <!-- Robot Ears -->
+            <rect x="64" y="38" width="8" height="18" rx="4" fill="#3B82F6" />
+            <rect x="128" y="38" width="8" height="18" rx="4" fill="#3B82F6" />
+            <!-- Robot Head -->
+            <rect x="70" y="24" width="60" height="44" rx="18" fill="url(#botHead)" stroke="#94A3B8" stroke-width="1.2" />
+            <!-- Visor -->
+            <rect x="77" y="32" width="46" height="24" rx="10" fill="#0F172A" />
+            <!-- Glowing Eyes -->
+            <circle cx="90" cy="44" r="5" fill="#38BDF8" />
+            <circle cx="91.5" cy="42.5" r="1.8" fill="#FFFFFF" />
+            <circle cx="110" cy="44" r="5" fill="#38BDF8" />
+            <circle cx="111.5" cy="42.5" r="1.8" fill="#FFFFFF" />
+            <!-- Cute smile -->
+            <path d="M96 50Q100 53 104 50" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round" fill="none" />
+            <!-- Robot Torso -->
+            <path d="M78 68H122L126 96H74L78 68Z" fill="#E2E8F0" />
+            <!-- Warm light from open book -->
+            <ellipse cx="100" cy="76" rx="42" ry="26" fill="url(#bookLight)" />
+            <!-- Open Book pages -->
+            <path d="M100 78L68 70V96L100 104L132 96V70L100 78Z" fill="#FEF3C7" />
+            <!-- Open Book cover -->
+            <path d="M100 81L66 72V99L100 107L134 99V72L100 81Z" fill="url(#bookCover)" />
+            <line x1="100" y1="81" x2="100" y2="107" stroke="#9A3412" stroke-width="2" />
+            <!-- Robot Hands holding book -->
+            <circle cx="68" cy="86" r="6" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.2" />
+            <circle cx="132" cy="86" r="6" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.2" />
+          </svg>
+        </div>
+        <div class="promo-title">
+          Your GATE Journey<br />
+          <span class="promo-highlight">Starts Here!</span>
+        </div>
+        <div class="promo-caption">
+          Learn &bull; Practice &bull; Analyze &bull; Improve<br />
+          with SmartGATE
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <div class="main-wrapper">
+      <!-- ==================== TOP HEADER ==================== -->
+      <header class="top-header">
+        <div class="header-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Toggle navigation menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+
+          <!-- Compact Mobile/Tablet Brand (also satisfies semantic header brand) -->
+          <div class="header-brand-compact" aria-label="SmartGATE — AI-Powered CSE Preparation Assistant">
+            <span class="header-brand-name">Smart<span>GATE</span></span>
+            <span class="header-brand-sub">AI-Powered CSE Preparation Assistant</span>
+          </div>
+
+          <!-- Global Search Bar -->
+          <div class="search-container" id="searchContainer">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="search"
+              id="globalSearchInput"
+              class="search-input"
+              placeholder="Search topics, questions, or ask SmartGATE..."
+              autocomplete="off"
+              aria-label="Search topics, questions, or ask SmartGATE"
+            />
+            <!-- Local Search Results Popover -->
+            <div class="search-dropdown" id="searchDropdown" hidden></div>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <!-- Theme Toggle -->
+          <button class="icon-btn" id="themeToggleBtn" type="button" aria-label="Toggle Light/Dark Theme" title="Toggle Light/Dark Theme">
+            <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+
+          <!-- Notification Button -->
+          <div class="dropdown-anchor">
+            <button class="icon-btn notification-btn" id="notificationBtn" type="button" aria-label="Notifications (3 unread)" title="Notifications">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+              <span class="notification-badge" id="notificationBadge">3</span>
+            </button>
+            <div class="header-popover" id="notificationPopover" hidden>
+              <div class="popover-header">
+                <strong>Notifications</strong>
+                <button type="button" class="text-link-btn" id="markNotificationsReadBtn">Mark all read</button>
+              </div>
+              <ul class="notification-list">
+                <li>
+                  <span class="notif-dot blue"></span>
+                  <div>
+                    <div class="notif-title">ChromaDB Subject Index Ready</div>
+                    <div class="notif-meta">11 GATE CSE subject folders available for RAG retrieval.</div>
+                  </div>
+                </li>
+                <li>
+                  <span class="notif-dot green"></span>
+                  <div>
+                    <div class="notif-title">Practice Goal Reminder</div>
+                    <div class="notif-meta">Complete a 5-question Mock Test on Operating Systems today.</div>
+                  </div>
+                </li>
+                <li>
+                  <span class="notif-dot amber"></span>
+                  <div>
+                    <div class="notif-title">Revision Tip: Deadlock &amp; Synchronization</div>
+                    <div class="notif-meta">High-weightage GATE CSE topic — review Banker's Algorithm.</div>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Student Profile Menu -->
+          <div class="dropdown-anchor">
+            <button class="profile-btn" id="profileMenuBtn" type="button" aria-haspopup="true" aria-expanded="false">
+              <span class="profile-avatar" aria-hidden="true">
+                <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="18" cy="18" r="18" fill="#DBEAFE" />
+                  <circle cx="18" cy="13.5" r="6" fill="#2563EB" />
+                  <path d="M7.5 31C9.5 25.2 13.4 22.5 18 22.5C22.6 22.5 26.5 25.2 28.5 31" fill="#2563EB" />
+                </svg>
+              </span>
+              <span class="profile-name">Student</span>
+              <svg class="profile-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="header-popover profile-popover" id="profilePopover" hidden>
+              <div class="profile-popover-user">
+                <strong>GATE CSE Aspirant</strong>
+                <span>Target: GATE CS &amp; IT</span>
+              </div>
+              <div class="popover-divider"></div>
+              <button type="button" class="popover-menu-item" data-nav-target="settings">
+                <span>⚙️ AI Model &amp; API Settings</span>
+              </button>
+              <button type="button" class="popover-menu-item" data-nav-target="bookmarks">
+                <span>🔖 Saved Bookmarks</span>
+              </button>
+              <button type="button" class="popover-menu-item" data-nav-target="mock-tests">
+                <span>📝 Take Practice Mock Test</span>
+              </button>
+              <button type="button" class="popover-menu-item" id="resetDemoChatBtn">
+                <span>🗑️ Clear Conversation</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Header Motivational Quote -->
+          <div class="header-quote" aria-label="Daily Motivation">
+            &ldquo;Discipline today,<br />Success tomorrow.&rdquo;
+          </div>
+        </div>
+      </header>
+
+      <!-- ==================== WORKSPACE GRID (CENTER + RIGHT DASHBOARD) ==================== -->
+      <main class="workspace-grid">
+        <!-- ==================== CENTER COLUMN ==================== -->
+        <section class="center-column" aria-label="Primary Workspace">
+          <!-- Promotional Mountain Hero Banner -->
+          <div class="hero-banner">
+            <svg class="hero-banner-art" viewBox="0 0 900 185" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="skyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#0B1536" />
+                  <stop offset="38%" stop-color="#1E295E" />
+                  <stop offset="68%" stop-color="#5B3E85" />
+                  <stop offset="88%" stop-color="#C06C84" />
+                  <stop offset="100%" stop-color="#F69D7A" />
+                </linearGradient>
+                <linearGradient id="sunGlow" x1="55%" y1="0%" x2="80%" y2="100%">
+                  <stop offset="0%" stop-color="#FDBA74" stop-opacity="0.7" />
+                  <stop offset="50%" stop-color="#F472B6" stop-opacity="0.35" />
+                  <stop offset="100%" stop-color="#1E1B4B" stop-opacity="0" />
+                </linearGradient>
+                <linearGradient id="mtnFar" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#2E3B75" />
+                  <stop offset="60%" stop-color="#4C3B7C" />
+                  <stop offset="100%" stop-color="#7E4A7C" />
+                </linearGradient>
+                <linearGradient id="mtnMid" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#17234E" />
+                  <stop offset="55%" stop-color="#292D66" />
+                  <stop offset="100%" stop-color="#4A3267" />
+                </linearGradient>
+                <linearGradient id="mtnFront" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#0B132B" />
+                  <stop offset="60%" stop-color="#141E46" />
+                  <stop offset="100%" stop-color="#23214A" />
+                </linearGradient>
+                <linearGradient id="ridgeHighlight" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#FCA5A5" stop-opacity="0.75" />
+                  <stop offset="100%" stop-color="#4C1D95" stop-opacity="0.1" />
+                </linearGradient>
+              </defs>
+              <!-- Sky Base -->
+              <rect width="900" height="185" fill="url(#skyGrad)" />
+              <!-- Sunset Glow -->
+              <ellipse cx="560" cy="68" rx="260" ry="95" fill="url(#sunGlow)" />
+              <!-- Soft Clouds -->
+              <path d="M420 42C450 32 490 35 520 46C555 30 610 34 640 50C670 42 710 48 735 62H400C405 52 412 46 420 42Z" fill="#FDA4AF" opacity="0.28" />
+              <path d="M510 24C540 16 585 18 615 28C645 18 690 22 720 35H490C496 29 502 26 510 24Z" fill="#FDE68A" opacity="0.24" />
+              <!-- Distant Stars -->
+              <circle cx="48" cy="28" r="1.3" fill="#E0F2FE" opacity="0.8" />
+              <circle cx="115" cy="18" r="1.6" fill="#93C5FD" opacity="0.6" />
+              <circle cx="195" cy="36" r="1.2" fill="#E0F2FE" opacity="0.7" />
+              <circle cx="280" cy="22" r="1.5" fill="#C4B5FD" opacity="0.75" />
+              <circle cx="355" cy="30" r="1.1" fill="#FDE68A" opacity="0.65" />
+              <circle cx="72" cy="65" r="1.2" fill="#93C5FD" opacity="0.5" />
+              <!-- Far Mountains -->
+              <polygon points="0,185 0,110 75,62 155,115 245,54 340,118 455,34 555,112 650,52 755,115 840,68 900,105 900,185" fill="url(#mtnFar)" />
+              <!-- Sunlit Mountain Facets -->
+              <polygon points="455,34 502,112 455,118 418,72" fill="url(#ridgeHighlight)" />
+              <polygon points="650,52 695,115 650,120 622,82" fill="url(#ridgeHighlight)" />
+              <polygon points="245,54 282,115 245,118 220,80" fill="#93C5FD" opacity="0.18" />
+              <!-- Mid Mountains -->
+              <polygon points="0,185 0,130 55,88 135,138 210,82 315,142 395,78 495,135 590,64 695,138 785,85 900,135 900,185" fill="url(#mtnMid)" />
+              <polygon points="590,64 635,135 590,140 562,98" fill="#F472B6" opacity="0.25" />
+              <!-- Foreground Dark Navy Peaks -->
+              <polygon points="0,185 0,145 95,104 190,158 290,108 390,162 485,102 585,160 675,112 790,162 865,120 900,142 900,185" fill="url(#mtnFront)" />
+              <!-- Left Readability Vignette -->
+              <rect width="520" height="185" fill="url(#mtnFront)" opacity="0.35" />
+            </svg>
+
+            <div class="hero-banner-content">
+              <div class="hero-text-block">
+                <h1 class="hero-title">Smart<span>GATE</span></h1>
+                <p class="hero-tagline">Ask. Learn. Practice. Improve.</p>
+                <p class="hero-subtitle">Your Personal AI Assistant for GATE CSE Preparation</p>
+              </div>
+
+              <div class="hero-quote-card" aria-label="Study Quote">
+                <span class="quote-sparkle top-left"></span>
+                <span class="quote-sparkle bottom-right"></span>
+                <p>
+                  &ldquo;Consistent effort<br />
+                  today builds the coder<br />
+                  you want to be tomorrow.&rdquo;
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== VIEW 1: CHAT ASSISTANT ==================== -->
+          <div class="workspace-view active" id="view-chat">
+            <div class="chat-panel-card">
+              <!-- Chatbot Header -->
+              <div class="chatbot-header">
+                <div class="chatbot-header-left">
+                  <div class="bot-avatar-badge" aria-hidden="true">
+                    <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <circle cx="22" cy="22" r="21" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.5" />
+                      <line x1="22" y1="7" x2="22" y2="12" stroke="#3B82F6" stroke-width="2.2" stroke-linecap="round" />
+                      <circle cx="22" cy="6.5" r="2.3" fill="#2563EB" />
+                      <rect x="8.5" y="18" width="3.5" height="9" rx="1.75" fill="#3B82F6" />
+                      <rect x="32" y="18" width="3.5" height="9" rx="1.75" fill="#3B82F6" />
+                      <rect x="11" y="12" width="22" height="20" rx="8" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.5" />
+                      <rect x="14" y="16" width="16" height="9.5" rx="4.5" fill="#0F172A" />
+                      <circle cx="18.5" cy="20.7" r="2.1" fill="#38BDF8" />
+                      <circle cx="25.5" cy="20.7" r="2.1" fill="#38BDF8" />
+                      <path d="M19.5 28.2Q22 30 24.5 28.2" stroke="#3B82F6" stroke-width="1.6" stroke-linecap="round" />
+                    </svg>
+                  </div>
+                  <div class="chatbot-title-group">
+                    <div class="chatbot-title-row">
+                      <h2 class="chatbot-title">SmartGATE Assistant</h2>
+                      <span class="online-pill" id="backendStatusPill">
+                        <span class="online-dot"></span>
+                        <span id="backendStatusText">Online</span>
+                      </span>
+                    </div>
+                    <p class="chatbot-subtitle">
+                      Specialized in GATE CSE topics. Ask anything, get clear and exam-oriented answers.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="chatbot-header-actions">
+                  <!-- Active Subject & Scope Controls -->
+                  <div class="chat-context-controls">
+                    <label class="sr-only" for="chatSubjectSelect">Subject Filter</label>
+                    <select id="chatSubjectSelect" class="context-select" title="Select GATE CSE Subject">
+                      <option value="Operating Systems" selected>Operating Systems</option>
+                      <option value="DSA">DSA (Algorithms &amp; DS)</option>
+                      <option value="DBMS">DBMS</option>
+                      <option value="Computer Networks">Computer Networks</option>
+                      <option value="COA">COA</option>
+                      <option value="TOC">Theory of Computation</option>
+                      <option value="Compiler Design">Compiler Design</option>
+                      <option value="Digital Logic">Digital Logic</option>
+                      <option value="Engineering Mathematics">Engineering Mathematics</option>
+                      <option value="Discrete Mathematics">Discrete Mathematics</option>
+                      <option value="General Aptitude">General Aptitude</option>
+                      <option value="All Subjects">All Subjects</option>
+                    </select>
+
+                    <label class="sr-only" for="chatScopeSelect">Material Scope</label>
+                    <select id="chatScopeSelect" class="context-select" title="Select Study Material Scope">
+                      <option value="Notes + PYQs" selected>Notes + PYQs</option>
+                      <option value="Notes only">Notes only</option>
+                      <option value="PYQs only">PYQs only</option>
+                    </select>
+                  </div>
+
+                  <button type="button" class="new-chat-btn" id="newChatBtn" title="Start a new conversation">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <line x1="12" y1="5" x2="12" y2="19"></line>
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span>New Chat</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Conversation Messages Stream -->
+              <div class="chat-messages" id="chatMessages" role="log" aria-live="polite">
+                <!-- Populated by app.js -->
+              </div>
+
+              <!-- Chat Input Area -->
+              <div class="chat-input-wrapper">
+                <!-- Honest Attachment Popover -->
+                <div class="attachment-popover" id="attachmentPopover" hidden>
+                  <div class="attachment-popover-header">
+                    <strong>📚 Local Study Material (ChromaDB RAG)</strong>
+                    <button type="button" class="icon-close-btn" id="closeAttachmentPopoverBtn" aria-label="Close">&times;</button>
+                  </div>
+                  <p>
+                    SmartGATE retrieves answers from your indexed PDF notes and PYQs inside <code>gate_notes/</code>.
+                    Live browser file uploads are not processed directly by the chat endpoint; to add new PDFs, place them in <code>gate_notes/</code> and run <code>python create_db.py</code>.
+                  </p>
+                  <div class="attachment-popover-actions">
+                    <button type="button" class="secondary-sm-btn" data-open-view="study-material">Browse Indexed PDFs (39)</button>
+                    <button type="button" class="secondary-sm-btn" data-open-view="settings">Configure RAG Scope</button>
+                  </div>
+                </div>
+
+                <form class="chat-input-form" id="chatForm">
+                  <div class="chat-input-box">
+                    <button
+                      type="button"
+                      class="attach-btn"
+                      id="attachBtn"
+                      aria-label="Study Material & PDF Indexing Info"
+                      title="Study material & PDF indexing info"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+                      </svg>
+                    </button>
+
+                    <textarea
+                      id="chatInput"
+                      class="chat-textarea"
+                      rows="1"
+                      placeholder="Ask your GATE CSE question..."
+                      aria-label="Ask your GATE CSE question"
+                    ></textarea>
+
+                    <span class="send-shortcut-hint" aria-hidden="true">Ctrl + Enter to send</span>
+                  </div>
+
+                  <button
+                    type="submit"
+                    class="send-btn"
+                    id="sendBtn"
+                    disabled
+                    aria-label="Send question"
+                    title="Send question (Enter)"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="22" y1="2" x2="11" y2="13"></line>
+                      <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                    </svg>
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== VIEW 2: PRACTICE QUESTIONS ==================== -->
+          <div class="workspace-view" id="view-practice" hidden>
+            <div class="feature-card">
+              <div class="feature-header">
+                <div>
+                  <span class="feature-eyebrow">GATE CSE Topic Practice</span>
+                  <h2 class="feature-title">Practice Questions &amp; PYQ Explorer</h2>
+                  <p class="feature-desc">
+                    Practice concept-oriented questions generated from your indexed GATE CSE notes &amp; PYQs, or ask SmartGATE to walk through step-by-step solutions.
+                  </p>
+                </div>
+                <button type="button" class="secondary-btn" data-back-to-chat="true">&larr; Back to Chat Assistant</button>
+              </div>
+
+              <div class="practice-controls-bar">
+                <div class="control-field">
+                  <label for="practiceSubjectSelect">Subject</label>
+                  <select id="practiceSubjectSelect" class="form-select">
+                    <option value="Operating Systems">Operating Systems</option>
+                    <option value="DSA">DSA (Algorithms &amp; Programming)</option>
+                    <option value="DBMS">Database Management Systems</option>
+                    <option value="Computer Networks">Computer Networks</option>
+                    <option value="COA">Computer Organization &amp; Architecture</option>
+                    <option value="TOC">Theory of Computation</option>
+                    <option value="Compiler Design">Compiler Design</option>
+                    <option value="Digital Logic">Digital Logic</option>
+                    <option value="Engineering Mathematics">Engineering Mathematics</option>
+                    <option value="Discrete Mathematics">Discrete Mathematics</option>
+                  </select>
+                </div>
+                <div class="control-field">
+                  <label for="practiceScopeSelect">Material Source</label>
+                  <select id="practiceScopeSelect" class="form-select">
+                    <option value="Notes + PYQs" selected>Notes + PYQs</option>
+                    <option value="PYQs only">PYQs only</option>
+                    <option value="Notes only">Notes only</option>
+                  </select>
+                </div>
+                <button type="button" class="primary-btn" id="generatePracticeBtn">
+                  Generate 5 Practice MCQs (AI + RAG)
+                </button>
+              </div>
+
+              <div id="practiceContainer" class="practice-questions-list">
+                <!-- Populated dynamically by app.js -->
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== VIEW 3: MOCK TESTS ==================== -->
+          <div class="workspace-view" id="view-mock-tests" hidden>
+            <div class="feature-card">
+              <div class="feature-header">
+                <div>
+                  <span class="feature-eyebrow">Grounded in Indexed ChromaDB Material</span>
+                  <h2 class="feature-title">GATE CSE Mock Test Generator</h2>
+                  <p class="feature-desc">
+                    Create an original GATE-style multiple-choice practice test grounded in your selected subject's indexed notes and PYQs. Answers and detailed explanations appear after submission.
+                  </p>
+                </div>
+                <button type="button" class="secondary-btn" data-back-to-chat="true">&larr; Back to Chat Assistant</button>
+              </div>
+
+              <div class="mock-setup-bar">
+                <div class="control-field">
+                  <label for="mockSubjectSelect">Subject</label>
+                  <select id="mockSubjectSelect" class="form-select">
+                    <option value="Operating Systems">Operating Systems</option>
+                    <option value="Algorithms">Algorithms</option>
+                    <option value="Programming and Data Structures">Programming and Data Structures</option>
+                    <option value="Database Management Systems">Database Management Systems</option>
+                    <option value="Computer Networks">Computer Networks</option>
+                    <option value="Computer Organization and Architecture">Computer Organization and Architecture</option>
+                    <option value="Theory of Computation">Theory of Computation</option>
+                    <option value="Compiler Design">Compiler Design</option>
+                    <option value="Digital Logic">Digital Logic</option>
+                    <option value="Discrete Mathematics">Discrete Mathematics</option>
+                    <option value="Engineering Mathematics">Engineering Mathematics</option>
+                  </select>
+                </div>
+
+                <div class="control-field">
+                  <label for="mockScopeSelect">Study Material</label>
+                  <select id="mockScopeSelect" class="form-select">
+                    <option value="Notes + PYQs" selected>Notes + PYQs</option>
+                    <option value="Notes only">Notes only</option>
+                    <option value="PYQs only">PYQs only</option>
+                  </select>
+                </div>
+
+                <div class="control-field">
+                  <label for="mockCountSelect">Number of Questions</label>
+                  <select id="mockCountSelect" class="form-select">
+                    <option value="5" selected>5 Questions</option>
+                    <option value="10">10 Questions</option>
+                  </select>
+                </div>
+
+                <button type="button" class="primary-btn" id="startMockTestBtn">
+                  Generate Mock Test
+                </button>
+              </div>
+
+              <div id="mockTestWorkspace" class="mock-test-workspace">
+                <!-- Populated by app.js -->
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== VIEW 4: STUDY MATERIAL ==================== -->
+          <div class="workspace-view" id="view-study-material" hidden>
+            <div class="feature-card">
+              <div class="feature-header">
+                <div>
+                  <span class="feature-eyebrow">Local Knowledge Base (gate_notes/)</span>
+                  <h2 class="feature-title">Indexed Study Material &amp; PYQ PDFs</h2>
+                  <p class="feature-desc">
+                    Browse all local lecture notes, handwritten notes, and Previous Year Question (PYQ) PDFs indexed in ChromaDB.
+                  </p>
+                </div>
+                <button type="button" class="secondary-btn" data-back-to-chat="true">&larr; Back to Chat Assistant</button>
+              </div>
+
+              <div class="material-filter-bar">
+                <input type="search" id="materialFilterInput" class="form-input" placeholder="Filter PDFs by subject or filename..." />
+                <div class="material-type-pills" role="group" aria-label="Filter by material type">
+                  <button type="button" class="pill-btn active" data-mat-type="all">All Files</button>
+                  <button type="button" class="pill-btn" data-mat-type="notes">Notes Only</button>
+                  <button type="button" class="pill-btn" data-mat-type="pyq">PYQs Only</button>
+                </div>
+              </div>
+
+              <div id="studyMaterialsGrid" class="materials-grid">
+                <!-- Populated from /api/materials -->
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== VIEW 5: PERFORMANCE ANALYTICS ==================== -->
+          <div class="workspace-view" id="view-analytics" hidden>
+            <div class="feature-card">
+              <div class="feature-header">
+                <div>
+                  <span class="feature-eyebrow">Session &amp; Preview Metrics</span>
+                  <h2 class="feature-title">Performance Analytics</h2>
+                  <p class="feature-desc">
+                    Track your mock test accuracy and subject readiness. Baseline cards display clearly labeled sample metrics alongside your live session mock test results.
+                  </p>
+                </div>
+                <button type="button" class="secondary-btn" data-back-to-chat="true">&larr; Back to Chat Assistant</button>
+              </div>
+
+              <div class="honest-notice-banner">
+                <strong>ℹ️ Honest Telemetry Note:</strong> Persistent student database analytics is coming soon. Below are your live browser-session mock test statistics combined with clearly labeled sample reference benchmarks.
+              </div>
+
+              <div class="analytics-summary-grid" id="analyticsSummaryGrid">
+                <!-- Populated by app.js -->
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== VIEW 6: WEAK TOPICS ==================== -->
+          <div class="workspace-view" id="view-weak-topics" hidden>
+            <div class="feature-card">
+              <div class="feature-header">
+                <div>
+                  <span class="feature-eyebrow">Targeted Revision</span>
+                  <h2 class="feature-title">Weak Topics &amp; High-Yield Revision Areas</h2>
+                  <p class="feature-desc">
+                    Topics where you missed questions during session Mock Tests appear here automatically, along with recommended high-weightage GATE CSE revision areas.
+                  </p>
+                </div>
+                <button type="button" class="secondary-btn" data-back-to-chat="true">&larr; Back to Chat Assistant</button>
+              </div>
+
+              <div class="honest-notice-banner">
+                <strong>ℹ️ Coming Soon — Automated Diagnostic Engine:</strong> Full historical weak-topic tracking across devices is not yet connected to a backend database. Topics below reflect your current session's missed mock test questions plus curated GATE CSE focus topics.
+              </div>
+
+              <div class="weak-topics-grid" id="weakTopicsGrid">
+                <!-- Populated by app.js -->
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== VIEW 7: BOOKMARKS ==================== -->
+          <div class="workspace-view" id="view-bookmarks" hidden>
+            <div class="feature-card">
+              <div class="feature-header">
+                <div>
+                  <span class="feature-eyebrow">Saved for Revision</span>
+                  <h2 class="feature-title">Bookmarked Explanations &amp; Notes</h2>
+                  <p class="feature-desc">
+                    Review AI explanations and GATE tips you bookmarked during your study sessions (saved locally in your browser).
+                  </p>
+                </div>
+                <button type="button" class="secondary-btn" data-back-to-chat="true">&larr; Back to Chat Assistant</button>
+              </div>
+
+              <div id="bookmarksListContainer" class="bookmarks-list">
+                <!-- Populated by app.js -->
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== VIEW 8: SETTINGS ==================== -->
+          <div class="workspace-view" id="view-settings" hidden>
+            <div class="feature-card">
+              <div class="feature-header">
+                <div>
+                  <span class="feature-eyebrow">Backend &amp; Interface Preferences</span>
+                  <h2 class="feature-title">SmartGATE Settings</h2>
+                  <p class="feature-desc">
+                    Configure local Groq access, RAG retrieval scope, answer detail style, and theme preferences.
+                  </p>
+                </div>
+                <button type="button" class="secondary-btn" data-back-to-chat="true">&larr; Back to Chat Assistant</button>
+              </div>
+
+              <form id="settingsForm" class="settings-form">
+                <div class="settings-section">
+                  <h3>1. Groq &amp; RAG Backend</h3>
+                  <p class="settings-help">
+                    Set <code>GROQ_API_KEY</code> once in the project <code>.env</code> file and restart SmartGATE. The key stays on this computer and is never entered in the UI.
+                  </p>
+
+                  <div class="settings-grid">
+                    <div class="control-field">
+                      <label>Groq provider status <span id="providerStatusBadge" class="status-tag">Checking...</span></label>
+                      <p class="settings-help">Model: <code>llama-3.3-70b-versatile</code> by default. Override with <code>GROQ_MODEL</code> in <code>.env</code>.</p>
+                    </div>
+
+                    <div class="control-field">
+                      <label for="settingsAnswerStyle">Default Answer Detail</label>
+                      <select id="settingsAnswerStyle" class="form-select">
+                        <option value="Detailed" selected>Detailed (GATE-level structured explanation)</option>
+                        <option value="Concise">Concise (Quick revision summary)</option>
+                        <option value="Explain like I'm five">Explain like I'm five (Simple analogy)</option>
+                      </select>
+                    </div>
+
+                    <div class="control-field">
+                      <label for="settingsMaterialScope">Default Study Material Scope</label>
+                      <select id="settingsMaterialScope" class="form-select">
+                        <option value="Notes + PYQs" selected>Notes + PYQs</option>
+                        <option value="Notes only">Notes only</option>
+                        <option value="PYQs only">PYQs only</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="settings-actions">
+                    <button type="submit" class="primary-btn" id="saveSettingsBtn">Save Preferences</button>
+                    <span id="settingsFeedback" class="settings-feedback" role="status"></span>
+                  </div>
+                </div>
+
+                <div class="settings-section">
+                  <h3>2. Appearance &amp; Local Session Data</h3>
+                  <div class="settings-row-inline">
+                    <div>
+                      <strong>Color Theme</strong>
+                      <p class="settings-help">Switch between the crisp light dashboard and dark mode.</p>
+                    </div>
+                    <button type="button" class="secondary-btn" id="settingsThemeToggleBtn">Toggle Light / Dark Theme</button>
+                  </div>
+                  <div class="settings-row-inline">
+                    <div>
+                      <strong>Clear Session History</strong>
+                      <p class="settings-help">Clear stored conversation history and start fresh.</p>
+                    </div>
+                    <button type="button" class="danger-outline-btn" id="clearLocalDataBtn">Reset Conversations</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== RIGHT-HAND DASHBOARD COLUMN ==================== -->
+        <aside class="right-dashboard" aria-label="Study Dashboard">
+          <!-- CARD 1: Quick Actions -->
+          <section class="dash-card">
+            <div class="dash-card-header">
+              <div class="dash-card-title">
+                <span class="dash-header-icon bolt" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                  </svg>
+                </span>
+                <h3>Quick Actions</h3>
+              </div>
+            </div>
+
+            <div class="quick-actions-grid">
+              <button type="button" class="quick-action-tile qa-green" data-quick-action="explain">
+                <span class="qa-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                  </svg>
+                </span>
+                <span class="qa-text">
+                  <strong>Explain Concept</strong>
+                  <small>Get clear explanations</small>
+                </span>
+              </button>
+
+              <button type="button" class="quick-action-tile qa-blue" data-quick-action="questions">
+                <span class="qa-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="8" y1="13" x2="16" y2="13"></line>
+                    <line x1="8" y1="17" x2="13" y2="17"></line>
+                  </svg>
+                </span>
+                <span class="qa-text">
+                  <strong>Generate Questions</strong>
+                  <small>Create GATE-level MCQs</small>
+                </span>
+              </button>
+
+              <button type="button" class="quick-action-tile qa-pink" data-quick-action="mock">
+                <span class="qa-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <circle cx="12" cy="12" r="1.5" fill="currentColor"></circle>
+                  </svg>
+                </span>
+                <span class="qa-text">
+                  <strong>Take Mock Test</strong>
+                  <small>Practice timed tests</small>
+                </span>
+              </button>
+
+              <button type="button" class="quick-action-tile qa-amber" data-quick-action="analytics">
+                <span class="qa-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="20" x2="18" y2="10"></line>
+                    <line x1="12" y1="20" x2="12" y2="4"></line>
+                    <line x1="6" y1="20" x2="6" y2="14"></line>
+                  </svg>
+                </span>
+                <span class="qa-text">
+                  <strong>Analyze Progress</strong>
+                  <small>Track your performance</small>
+                </span>
+              </button>
+            </div>
+          </section>
+
+          <!-- CARD 2: Subjects -->
+          <section class="dash-card">
+            <div class="dash-card-header">
+              <div class="dash-card-title">
+                <span class="dash-header-icon blue-gear" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                  </svg>
+                </span>
+                <h3>Subjects</h3>
+              </div>
+              <button type="button" class="card-link-btn" data-open-view="study-material">View All</button>
+            </div>
+
+            <div class="subjects-grid">
+              <!-- Row 1 -->
+              <button type="button" class="subject-tile st-purple" data-subject-tile="DSA">
+                <span class="st-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="6" cy="6" r="3"></circle>
+                    <circle cx="18" cy="6" r="3"></circle>
+                    <circle cx="12" cy="18" r="3"></circle>
+                    <line x1="8.5" y1="7.5" x2="10.5" y2="15.5"></line>
+                    <line x1="15.5" y1="7.5" x2="13.5" y2="15.5"></line>
+                  </svg>
+                </span>
+                <span class="st-label">DSA</span>
+              </button>
+
+              <button type="button" class="subject-tile st-blue active" data-subject-tile="Operating Systems">
+                <span class="st-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="10" cy="10" r="3"></circle>
+                    <path d="M10 4v2M10 14v2M4 10h2M14 10h2M5.8 5.8l1.4 1.4M12.8 12.8l1.4 1.4M14.2 5.8l-1.4 1.4M7.2 12.8l-1.4 1.4"></path>
+                    <circle cx="17" cy="17" r="2.2"></circle>
+                  </svg>
+                </span>
+                <span class="st-label">Operating<br />Systems</span>
+              </button>
+
+              <button type="button" class="subject-tile st-green" data-subject-tile="DBMS">
+                <span class="st-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <ellipse cx="12" cy="5" rx="8" ry="3"></ellipse>
+                    <path d="M20 12c0 1.66-3.58 3-8 3s-8-1.34-8-3"></path>
+                    <path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"></path>
+                  </svg>
+                </span>
+                <span class="st-label">DBMS</span>
+              </button>
+
+              <button type="button" class="subject-tile st-red" data-subject-tile="Computer Networks">
+                <span class="st-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <path d="M12 3a14.5 14.5 0 0 1 4 9 14.5 14.5 0 0 1-4 9 14.5 14.5 0 0 1-4-9 14.5 14.5 0 0 1 4-9z"></path>
+                  </svg>
+                </span>
+                <span class="st-label">Computer<br />Networks</span>
+              </button>
+
+              <!-- Row 2 -->
+              <button type="button" class="subject-tile st-orange" data-subject-tile="COA">
+                <span class="st-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="6" y="6" width="12" height="12" rx="2"></rect>
+                    <rect x="9" y="9" width="6" height="6"></rect>
+                    <line x1="9" y1="2" x2="9" y2="6"></line>
+                    <line x1="15" y1="2" x2="15" y2="6"></line>
+                    <line x1="9" y1="18" x2="9" y2="22"></line>
+                    <line x1="15" y1="18" x2="15" y2="22"></line>
+                    <line x1="2" y1="9" x2="6" y2="9"></line>
+                    <line x1="2" y1="15" x2="6" y2="15"></line>
+                    <line x1="18" y1="9" x2="22" y2="9"></line>
+                    <line x1="18" y1="15" x2="22" y2="15"></line>
+                  </svg>
+                </span>
+                <span class="st-label">COA</span>
+              </button>
+
+              <button type="button" class="subject-tile st-indigo" data-subject-tile="TOC">
+                <span class="st-icon st-math-symbol" aria-hidden="true">&Sigma;</span>
+                <span class="st-label">TOC</span>
+              </button>
+
+              <button type="button" class="subject-tile st-violet" data-subject-tile="Compiler Design">
+                <span class="st-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="16 18 22 12 16 6"></polyline>
+                    <polyline points="8 6 2 12 8 18"></polyline>
+                    <line x1="14" y1="4" x2="10" y2="20"></line>
+                  </svg>
+                </span>
+                <span class="st-label">Compiler<br />Design</span>
+              </button>
+
+              <button type="button" class="subject-tile st-cyan" data-subject-tile="Digital Logic">
+                <span class="st-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 5h6a7 7 0 0 1 0 14H5V5z"></path>
+                    <line x1="2" y1="9" x2="5" y2="9"></line>
+                    <line x1="2" y1="15" x2="5" y2="15"></line>
+                    <line x1="18" y1="12" x2="22" y2="12"></line>
+                  </svg>
+                </span>
+                <span class="st-label">Digital Logic</span>
+              </button>
+
+              <!-- Row 3 -->
+              <button type="button" class="subject-tile st-yellow" data-subject-tile="Engineering Mathematics">
+                <span class="st-icon st-math-symbol" aria-hidden="true">&pi;</span>
+                <span class="st-label">Engineering<br />Mathematics</span>
+              </button>
+
+              <button type="button" class="subject-tile st-pink" data-subject-tile="General Aptitude">
+                <span class="st-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 18h6"></path>
+                    <path d="M10 22h4"></path>
+                    <path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"></path>
+                  </svg>
+                </span>
+                <span class="st-label">General<br />Aptitude</span>
+              </button>
+
+              <button type="button" class="subject-tile st-neutral span-2" data-subject-tile="All Subjects">
+                <span class="st-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                    <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                    <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                    <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                  </svg>
+                </span>
+                <span class="st-label">All Subjects</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- CARD 3: Your Progress -->
+          <section class="dash-card">
+            <div class="dash-card-header">
+              <div class="dash-card-title">
+                <span class="dash-header-icon purple-chart" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
+                    <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
+                  </svg>
+                </span>
+                <h3>Your Progress</h3>
+                <span class="demo-pill" title="Sample baseline metrics + current browser session mock tests">Demo</span>
+              </div>
+              <button type="button" class="card-link-btn" data-open-view="analytics">View Details</button>
+            </div>
+
+            <div class="progress-card-body">
+              <!-- Donut Chart -->
+              <div class="donut-chart-wrap" aria-label="Overall Accuracy 72%">
+                <svg class="donut-svg" viewBox="0 0 100 100">
+                  <defs>
+                    <linearGradient id="accuracyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#2563EB" />
+                      <stop offset="100%" stop-color="#14B8A6" />
+                    </linearGradient>
+                  </defs>
+                  <circle class="donut-track" cx="50" cy="50" r="38" fill="none" stroke-width="9"></circle>
+                  <circle
+                    id="accuracyDonutArc"
+                    class="donut-indicator"
+                    cx="50"
+                    cy="50"
+                    r="38"
+                    fill="none"
+                    stroke="url(#accuracyGrad)"
+                    stroke-width="9"
+                    stroke-linecap="round"
+                    stroke-dasharray="171.9 238.76"
+                    transform="rotate(-90 50 50)"
+                  ></circle>
+                </svg>
+                <div class="donut-center-text">
+                  <strong id="progressAccuracyValue">72%</strong>
+                  <span>Accuracy</span>
+                </div>
+              </div>
+
+              <!-- Progress Stats List -->
+              <div class="progress-stats-list">
+                <div class="progress-stat-row">
+                  <span class="stat-icon green" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                      <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                  </span>
+                  <span class="stat-label">Questions Attempted</span>
+                  <strong class="stat-value" id="progressQuestionsValue">348</strong>
+                </div>
+
+                <div class="progress-stat-row">
+                  <span class="stat-icon purple" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path>
+                      <rect x="9" y="3" width="6" height="4" rx="1"></rect>
+                    </svg>
+                  </span>
+                  <span class="stat-label">Mock Tests</span>
+                  <strong class="stat-value" id="progressTestsValue">12</strong>
+                </div>
+
+                <div class="progress-stat-row">
+                  <span class="stat-icon orange" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                  </span>
+                  <span class="stat-label">Study Hours</span>
+                  <strong class="stat-value" id="progressHoursValue">28 hrs</strong>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- CARD 4: Recent Conversations -->
+          <section class="dash-card">
+            <div class="dash-card-header">
+              <div class="dash-card-title">
+                <span class="dash-header-icon purple-chat" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"></path>
+                  </svg>
+                </span>
+                <h3>Recent Conversations</h3>
+              </div>
+              <button type="button" class="card-link-btn" id="viewAllConversationsBtn">View All</button>
+            </div>
+
+            <ul class="recent-chats-list" id="recentChatsList">
+              <!-- Populated by app.js -->
+            </ul>
+          </section>
+        </aside>
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="/static/app.js?v=5"></script>
+</body>
+</html>
